@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdSense</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+  :root {
+    --bg: #f0f4ff;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #eff6ff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --success-bg: #f0fdf4;
+    --success: #16a34a;
+    --error-bg: #fff1f2;
+    --error: #e11d48;
+    --warning-bg: #fffbeb;
+    --warning: #d97706;
+    --sidebar-bg: #0f172a;
+    --sidebar-hover: #1e293b;
+    --topbar-bg: #1e40af;
+    --stat-color: #2563eb;
+    --radius: 12px;
+    --shadow: 0 1px 4px rgba(0,0,0,.07), 0 4px 16px rgba(0,0,0,.05);
+  }
+
+  .dark {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --border: #334155;
+    --primary-light: #1e3a8a;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --success-bg: #052e16;
+    --success: #4ade80;
+    --error-bg: #4c0519;
+    --error: #f87171;
+    --warning-bg: #451a03;
+    --warning: #fbbf24;
+    --shadow: 0 1px 4px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background .3s, color .3s;
+    min-height: 100vh;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    height: 62px;
+    background: var(--topbar-bg);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.18);
+  }
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px; font-weight: 700; color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: #93c5fd; }
+  #userArea {
+    display: flex; align-items: center; gap: 10px;
+    color: #fff; font-size: 14px; font-weight: 500;
+  }
+  .user-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #3b82f6; display: grid; place-items: center;
+    font-size: 13px; font-weight: 700; color: #fff;
+    border: 2px solid rgba(255,255,255,.25);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed; top: 62px; left: 0;
+    width: 240px; height: calc(100vh - 62px);
+    background: var(--sidebar-bg);
+    padding: 18px 12px;
+    overflow-y: auto; display: none;
+    transition: transform .3s;
+    z-index: 99;
+  }
+  .sidebar-group { margin-bottom: 6px; }
+  .sidebar-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+    color: #475569; padding: 8px 10px 4px; font-weight: 600;
+  }
+  .sidebar a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; color: #cbd5e1; text-decoration: none;
+    border-radius: 8px; cursor: pointer; font-size: 14px;
+    font-weight: 500; transition: background .15s, color .15s;
+    margin-bottom: 2px;
+  }
+  .sidebar a:hover, .sidebar a.active-link {
+    background: var(--sidebar-hover); color: #fff;
+  }
+  .sidebar a.active-link { background: #1e3a8a; color: #93c5fd; }
+  .sidebar a .icon { font-size: 16px; width: 20px; text-align: center; }
+  .sidebar-divider { height: 1px; background: #1e293b; margin: 10px 10px; }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 0; padding: 80px 24px 32px;
+    transition: margin-left .3s;
+    max-width: 1200px;
+  }
+  .with-sidebar { margin-left: 240px; }
+
+  .section { display: none; animation: fadeIn .2s; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+  /* ── PAGE HEADER ── */
+  .page-header { margin-bottom: 22px; }
+  .page-header h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px; font-weight: 700; color: var(--text);
+  }
+  .page-header p { font-size: 14px; color: var(--muted); margin-top: 3px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 22px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px; transition: background .3s, border .3s;
+  }
+  .card h2 {
+    font-size: 16px; font-weight: 600; color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  /* ── STAT GRID ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 20px; border: 1px solid var(--border);
+    box-shadow: var(--shadow); transition: background .3s, border .3s;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .stat-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; color: var(--stat-color); margin-top: 6px; }
+  .stat-sub { font-size: 12px; color: var(--success); margin-top: 4px; }
+
+  /* ── ACTIVITY ── */
+  .activity-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--primary); flex-shrink: 0;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width:100%; border-collapse:collapse; font-size: 14px; }
+  table th {
+    background: var(--bg); color: var(--muted); font-weight: 600;
+    font-size: 12px; text-transform: uppercase; letter-spacing: .4px;
+    padding: 10px 14px; text-align: left; border-bottom: 2px solid var(--border);
+  }
+  table td {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  table tr:last-child td { border-bottom: none; }
+  table tr:hover td { background: var(--primary-light); }
+
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-green { background: var(--success-bg); color: var(--success); }
+  .badge-yellow { background: var(--warning-bg); color: var(--warning); }
+  .badge-red { background: var(--error-bg); color: var(--error); }
+  .badge-blue { background: var(--primary-light); color: var(--primary); }
+
+  /* ── FORMS ── */
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  input, select, textarea {
+    width: 100%; padding: 11px 14px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text);
+    font-size: 14px; font-family: inherit;
+    transition: border .15s, box-shadow .15s, background .3s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  }
+  select { appearance: none; cursor: pointer; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 11px 20px; border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: opacity .15s, transform .1s, box-shadow .15s;
+    font-family: inherit;
+  }
+  .btn:hover { opacity: .88; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,.3); }
+  .btn-outline {
+    background: transparent; color: var(--primary);
+    border: 1.5px solid var(--primary);
+  }
+  .btn-danger { background: #e11d48; color: #fff; }
+
+  /* ── ALERTS ── */
+  .alert {
+    padding: 13px 16px; border-radius: 8px;
+    font-size: 14px; margin-bottom: 14px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
+  .alert-error { background: var(--error-bg); color: var(--error); border: 1px solid #fecdd3; }
+  .alert-warning { background: var(--warning-bg); color: var(--warning); border: 1px solid #fde68a; }
+  .alert-info { background: var(--primary-light); color: var(--primary); border: 1px solid #bfdbfe; }
+
+  /* ── NOTIFICATION ITEMS ── */
+  .notif-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+  }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+  .notif-text { font-size: 14px; color: var(--text); }
+  .notif-time { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* ── BALANCE BOX ── */
+  .balance-box {
+    background: linear-gradient(135deg, #1e40af 0%, #7c3aed 100%);
+    border-radius: var(--radius); padding: 28px;
+    color: #fff; margin-bottom: 18px;
+  }
+  .balance-box .bal-label { font-size: 13px; opacity: .8; }
+  .balance-box .bal-amount {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 42px; font-weight: 700; margin-top: 6px;
+  }
+  .balance-box .bal-note { font-size: 12px; opacity: .7; margin-top: 6px; }
+
+  /* ── LOGIN PAGE ── */
+  .login-wrap {
+    min-height: 100vh; display: flex;
+    align-items: center; justify-content: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  }
+  .login-box {
+    background: #fff; border-radius: 18px;
+    padding: 40px 36px; width: 100%; max-width: 420px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.3);
+  }
+  .login-box .logo-big {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px; font-weight: 700; color: #1e40af;
+    margin-bottom: 4px;
+  }
+  .login-box .logo-big span { color: #7c3aed; }
+  .login-box .tagline { font-size: 13px; color: #64748b; margin-bottom: 28px; }
+  .login-box h2 { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 18px; }
+  .login-box input {
+    background: #f8fafc; border: 1.5px solid #e2e8f0; color: #0f172a;
+  }
+  .login-box input:focus { border-color: #2563eb; background: #fff; }
+  .login-fullbtn {
+    width: 100%; padding: 13px; border: none; border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff; font-size: 15px; font-weight: 700;
+    cursor: pointer; margin-top: 6px; font-family: inherit;
+    transition: opacity .15s, transform .1s;
+    box-shadow: 0 4px 14px rgba(37,99,235,.35);
+  }
+  .login-fullbtn:hover { opacity: .9; transform: translateY(-1px); }
+  .login-error { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-top: 12px; display: none; }
+
+  /* ── AD UNIT CARD ── */
+  .adunit-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .adunit-item:last-child { border-bottom: none; }
+  .adunit-name { font-weight: 600; color: var(--text); }
+  .adunit-type { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .sidebar { width: 210px; }
+    .main.with-sidebar { margin-left: 0; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .login-box { padding: 28px 20px; }
+  }
+  @media (max-width: 440px) {
+    .stat-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar" id="topbar" style="display:none">
+  <div class="logo">Ad<span>Nova</span></div>
+  <div id="userArea">
+    <div class="user-avatar" id="avatarInitial">P</div>
+    <span id="userName">Publisher</span>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-group">
+    <div class="sidebar-label">Overview</div>
+    <a onclick="showSection('dashboard')" id="nav-dashboard">
+      <span class="icon">📊</span> Dashboard
+    </a>
+    <a onclick="showSection('analytics')" id="nav-analytics">
+      <span class="icon">📈</span> Analytics
+    </a>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-group">
+    <div class="sidebar-label">Monetisation</div>
+    <a onclick="showSection('sites')" id="nav-sites">
+      <span class="icon">🌐</span> Sites
+    </a>
+    <a onclick="showSection('adunits')" id="nav-adunits">
+      <span class="icon">📦</span> Ad Units
+    </a>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-group">
+    <div class="sidebar-label">Finance</div>
+    <a onclick="showSection('payments')" id="nav-payments">
+      <span class="icon">💳</span> Payments
+    </a>
+    <a onclick="showSection('bank')" id="nav-bank">
+      <span class="icon">🏦</span> Bank Details
+    </a>
+    <a onclick="showSection('withdraw')" id="nav-withdraw">
+      <span class="icon">💰</span> Withdraw
+    </a>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-group">
+    <div class="sidebar-label">Account</div>
+    <a onclick="showSection('notifications')" id="nav-notifications">
+      <span class="icon">🔔</span> Notifications
+    </a>
+    <a onclick="showSection('settings')" id="nav-settings">
+      <span class="icon">⚙️</span> Settings
+    </a>
+    <a onclick="logout()" style="color:#f87171;">
+      <span class="icon">🚪</span> Logout
+    </a>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main" id="mainContent">
+
+  <!-- ── LOGIN ── -->
+  <div id="loginSection" class="section active">
+    <div class="login-wrap">
+      <div class="login-box">
+        <div class="logo-big">Ad<span>Nova</span></div>
+        <div class="tagline">Publisher monetisation platform</div>
+        <h2>Sign in to your account</h2>
+        <div class="form-group">
+          <label>Email address</label>
+          <input id="loginEmail" type="email" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input id="loginPass" type="password" placeholder="Enter your password">
+        </div>
+        <button class="login-fullbtn" onclick="login()">Sign In</button>
+        <div class="login-error" id="loginError">⚠️ Please enter email and password.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DASHBOARD ── -->
+  <div id="dashboard" class="section">
+    <div class="page-header">
+      <h1>Dashboard</h1>
+      <p>Welcome back! Here's your performance at a glance.</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Earnings</div>
+        <div class="stat-value">$4,22,545.45</div>
+        <div class="stat-sub">↑ 12% this month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Impressions</div>
+        <div class="stat-value">452K</div>
+        <div class="stat-sub">↑ 8.4% this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Clicks</div>
+        <div class="stat-value">12.4K</div>
+        <div class="stat-sub">↑ 3.1% vs last week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">CTR</div>
+        <div class="stat-value">2.75%</div>
+        <div class="stat-sub">Industry avg: 1.9%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Activity</h2>
+      <div class="activity-item">
+        <div class="activity-dot" style="background:#16a34a"></div>
+        New site <strong>youtube.com</strong> approved successfully.
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot"></div>
+        Earnings updated — ₹7512 added for 17 Jun.
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot" style="background:#7c3aed"></div>
+        Ad Unit <strong>Responsive Sidebar</strong> is now active.
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot" style="background:#d97706"></div>
+        Bank account verification pending review.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ANALYTICS ── -->
+  <div id="analytics" class="section">
+    <div class="page-header">
+      <h1>Analytics</h1>
+      <p>Detailed performance data for your sites and ad units.</p>
+    </div>
+    <div class="card">
+      <h2>Performance Report</h2>
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>Date</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>Earnings</th>
+          </tr>
+          <tr><td>15 Jun</td><td>15,000</td><td>521</td><td>3.47%</td><td>₹412</td></tr>
+          <tr><td>16 Jun</td><td>18,200</td><td>624</td><td>3.43%</td><td>₹508</td></tr>
+          <tr><td>17 Jun</td><td>20,500</td><td>701</td><td>3.42%</td><td>₹620</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Top Performing Sites</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Website</th><th>Impressions</th><th>Earnings</th></tr>
+          <tr><td>youtube.com</td><td>42,100</td><td>₹11602</td></tr>
+          <tr><td>gamingworld.net</td><td>11,600</td><td>₹560</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PAYMENTS ── -->
+  <div id="payments" class="section">
+    <div class="page-header">
+      <h1>Payments</h1>
+      <p>View your payment history and upcoming payouts.</p>
+    </div>
+    <div class="card">
+      <h2>Payment History</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Month</th><th>Amount</th><th>Method</th><th>Status</th></tr>
+          <tr>
+            <td>March 2025</td><td>₹4,250</td><td>Bank Transfer</td>
+            <td><span class="badge badge-green">Paid</span></td>
+          </tr>
+          <tr>
+            <td>April 2025</td><td>₹3,700</td><td>Bank Transfer</td>
+            <td><span class="badge badge-green">Paid</span></td>
+          </tr>
+          <tr>
+            <td>May 2025</td><td>₹4,500</td><td>Bank Transfer</td>
+            <td><span class="badge badge-green">Paid</span></td>
+          </tr>
+          <tr>
+            <td>June 2025</td><td>$4,22,545.45</td><td>Bank Transfer</td>
+            <td><span class="badge badge-yellow">Processing</span></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BANK DETAILS ── -->
+  <div id="bank" class="section">
+    <div class="page-header">
+      <h1>Bank Details</h1>
+      <p>Add or update your bank account for withdrawals.</p>
+    </div>
+    <div class="card">
+      <h2>Bank Verification</h2>
+      <div id="bankStatusAlert" class="alert alert-error">
+        ❌ Bank account not verified. Please submit your details to enable withdrawals.
+      </div>
+      <div class="form-group">
+        <label>Bank Name</label>
+        <input id="bankName" placeholder="e.g. State Bank of India">
+      </div>
+      <div class="form-group">
+        <label>Branch Name</label>
+        <input id="branchName" placeholder="e.g. Connaught Place, New Delhi">
+      </div>
+      <div class="form-group">
+        <label>Account Number</label>
+        <input id="accountNumber" placeholder="Enter account number">
+      </div>
+      <div class="form-group">
+        <label>IFSC Code</label>
+        <input id="ifscCode" placeholder="e.g. SBIN0001234">
+      </div>
+      <button class="btn btn-primary" onclick="saveBank()">Submit for Verification</button>
+      <div id="bankMessage" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- ── WITHDRAW ── -->
+  <div id="withdraw" class="section">
+    <div class="page-header">
+      <h1>Withdraw</h1>
+      <p>Request a payout to your verified bank account.</p>
+    </div>
+    <div class="balance-box">
+      <div class="bal-label">Available Balance</div>
+      <div class="bal-amount">$4,22,545.45</div>
+      <div class="bal-note">Minimum withdrawal: ₹1,000 · Processed within 3–5 business days</div>
+    </div>
+    <div class="card">
+      <h2>Request Withdrawal</h2>
+      <div id="withdrawStatus"></div>
+      <div class="form-group">
+        <label>Withdrawal Amount (₹)</label>
+        <input id="withdrawAmount" type="number" placeholder="Enter amount">
+      </div>
+      <button class="btn btn-primary" onclick="withdrawRequest()">Request Withdrawal</button>
+    </div>
+  </div>
+
+  <!-- ── NOTIFICATIONS ── -->
+  <div id="notifications" class="section">
+    <div class="page-header">
+      <h1>Notifications</h1>
+      <p>Stay updated on account activity.</p>
+    </div>
+    <div class="card">
+      <div class="notif-item">
+        <div class="notif-icon">✅</div>
+        <div>
+          <div class="notif-text">Site <strong>youtube.com</strong> approved successfully.</div>
+          <div class="notif-time">Today, 10:24 AM</div>
+        </div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon">💰</div>
+        <div>
+          <div class="notif-text">Earnings updated — ₹7512 credited for 17 Jun.</div>
+          <div class="notif-time">Today, 12:05 PM</div>
+        </div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon">🏦</div>
+        <div>
+          <div class="notif-text">Bank verification request submitted. Pending review.</div>
+          <div class="notif-time">Yesterday, 3:41 PM</div>
+        </div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon">📊</div>
+        <div>
+          <div class="notif-text">Your weekly analytics report is ready to view.</div>
+          <div class="notif-time">16 Jun, 9:00 AM</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SITES ── -->
+  <div id="sites" class="section">
+    <div class="page-header">
+      <h1>Sites</h1>
+      <p>Manage your registered websites.</p>
+    </div>
+    <div class="card">
+      <h2>Your Websites</h2>
+      <div class="table-wrap">
+        <table id="sitesTable">
+          <tr><th>Website URL</th><th>Added On</th><th>Status</th></tr>
+          <tr>
+            <td>example.com</td><td>1 Jun 2025</td>
+            <td><span class="badge badge-green">Approved</span></td>
+          </tr>
+          <tr>
+            <td>gamingworld.net</td><td>10 Jun 2025</td>
+            <td><span class="badge badge-yellow">Pending</span></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Add New Website</h2>
+      <div class="form-group">
+        <label>Website URL</label>
+        <input id="newSiteUrl" placeholder="https://youtube.com/@satvik?si=5ghTla5focLWieXN">
+      </div>
+      <button class="btn btn-primary" onclick="addSite()">Submit Website</button>
+      <div id="siteMessage" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- ── AD UNITS ── -->
+  <div id="adunits" class="section">
+    <div class="page-header">
+      <h1>Ad Units</h1>
+      <p>Create and manage your ad placements.</p>
+    </div>
+    <div class="card">
+      <h2>Create Ad Unit</h2>
+      <div class="form-group">
+        <label>Ad Unit Name</label>
+        <input id="adUnitName" placeholder="e.g. Header Banner">
+      </div>
+      <div class="form-group">
+        <label>Ad Unit Type</label>
+        <select id="adUnitType">
+          <option>Responsive</option>
+          <option>Banner</option>
+          <option>Rectangle</option>
+          <option>Leaderboard</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="createAdUnit()">Create Ad Unit</button>
+      <div id="adUnitMessage" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>Active Ad Units</h2>
+      <div id="adUnitsList">
+        <div class="adunit-item">
+          <div>
+            <div class="adunit-name">Responsive Sidebar</div>
+            <div class="adunit-type">Responsive</div>
+          </div>
+          <span class="badge badge-green">Active</span>
+        </div>
+        <div class="adunit-item">
+          <div>
+            <div class="adunit-name">Header Banner</div>
+            <div class="adunit-type">Leaderboard</div>
+          </div>
+          <span class="badge badge-green">Active</span>
+        </div>
+        <div class="adunit-item">
+          <div>
+            <div class="adunit-name">Content Rectangle</div>
+            <div class="adunit-type">Rectangle</div>
+          </div>
+          <span class="badge badge-green">Active</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS ── -->
+  <div id="settings" class="section">
+    <div class="page-header">
+      <h1>Settings</h1>
+      <p>Manage your profile and preferences.</p>
+    </div>
+    <div class="card">
+      <h2>Profile Settings</h2>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input id="profileName" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input id="profileEmail" placeholder="your@email.com" type="email">
+      </div>
+      <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+      <div id="profileMessage" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>Appearance</h2>
+      <p style="font-size:14px; color:var(--muted); margin-bottom:14px;">Switch between light and dark theme.</p>
+      <button class="btn btn-outline" onclick="toggleDarkMode()" id="themeBtn">🌙 Switch to Dark Mode</button>
+    </div>
+    <div class="card">
+      <h2>Account</h2>
+      <p style="font-size:14px; color:var(--muted); margin-bottom:14px;">Sign out of your publisher account.</p>
+      <button class="btn btn-danger" onclick="logout()">🚪 Sign Out</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ── STATE ──────────────────────────────────────────
+let currentSection = 'dashboard';
+
+// ── NAVIGATION ────────────────────────────────────
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active-link'));
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
+  const navLink = document.getElementById('nav-' + id);
+  if (navLink) navLink.classList.add('active-link');
+  currentSection = id;
+}
+
+// ── LOGIN ──────────────────────────────────────────
+function login() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  const errEl = document.getElementById('loginError');
+  if (!email || !pass) {
+    errEl.style.display = 'block';
+    errEl.textContent = '⚠️ Please enter your email and password.';
+    return;
+  }
+  errEl.style.display = 'none';
+  localStorage.setItem('userEmail', email);
+  localStorage.setItem('userName', email.split('@')[0]);
+  launchPlatform(email.split('@')[0], email);
+}
+
+function launchPlatform(name, email) {
+  document.getElementById('loginSection').classList.remove('active');
+  document.getElementById('topbar').style.display = 'flex';
+  document.getElementById('sidebar').style.display = 'block';
+  document.getElementById('mainContent').classList.add('with-sidebar');
+  const displayName = name || 'Publisher';
+  document.getElementById('userName').textContent = displayName;
+  document.getElementById('avatarInitial').textContent = displayName.charAt(0).toUpperCase();
+  if (email) {
+    document.getElementById('loginEmail').value = email;
+    document.getElementById('profileEmail').value = email;
+    document.getElementById('profileName').value = displayName;
+  }
+  showSection('dashboard');
+}
+
+function logout() {
+  localStorage.removeItem('userEmail');
+  localStorage.removeItem('userName');
+  location.reload();
+}
+
+// ── BANK ───────────────────────────────────────────
+function saveBank() {
+  const bank = document.getElementById('bankName').value.trim();
+  const branch = document.getElementById('branchName').value.trim();
+  const account = document.getElementById('accountNumber').value.trim();
+  const ifsc = document.getElementById('ifscCode').value.trim();
+  const msgEl = document.getElementById('bankMessage');
+
+  if (!bank || !branch || !account || !ifsc) {
+    msgEl.innerHTML = '<div class="alert alert-error">⚠️ Please fill in all bank details before submitting.</div>';
+    return;
+  }
+
+  localStorage.setItem('bankName', bank);
+  localStorage.setItem('branchName', branch);
+  localStorage.setItem('accountNumber', account);
+  localStorage.setItem('ifscCode', ifsc);
+  localStorage.setItem('bankStatus', 'pending');
+
+  document.getElementById('bankStatusAlert').className = 'alert alert-warning';
+  document.getElementById('bankStatusAlert').innerHTML = '⏳ Verification submitted. Under review.';
+
+  msgEl.innerHTML = `
+    <div class="alert alert-success">
+      ✅ Bank details submitted successfully.<br>
+      <small>Verification takes 14–18 business days. Withdrawals will be enabled once approved.</small>
+    </div>`;
+}
+
+// ── WITHDRAW ────────────────────────────────────────
+function withdrawRequest() {
+  const status = localStorage.getItem('bankStatus');
+  const amount = document.getElementById('withdrawAmount').value;
+  const statusEl = document.getElementById('withdrawStatus');
+
+  if (status !== 'approved') {
+    statusEl.innerHTML = '<div class="alert alert-error">❌ Withdrawal unavailable. Your bank account is not verified yet.</div>';
+    return;
+  }
+  if (!amount || Number(amount) < 1000) {
+    statusEl.innerHTML = '<div class="alert alert-warning">⚠️ Minimum withdrawal amount is ₹1,000.</div>';
+    return;
+  }
+  statusEl.innerHTML = `<div class="alert alert-success">✅ Withdrawal request for ₹${Number(amount).toLocaleString('en-IN')} submitted. It will be processed in 3–5 business days.</div>`;
+}
+
+// ── PROFILE ────────────────────────────────────────
+function saveProfile() {
+  const name = document.getElementById('profileName').value.trim();
+  const email = document.getElementById('profileEmail').value.trim();
+  const msgEl = document.getElementById('profileMessage');
+
+  if (!name || !email) {
+    msgEl.innerHTML = '<div class="alert alert-error">⚠️ Name and email are required.</div>';
+    return;
+  }
+  localStorage.setItem('userName', name);
+  localStorage.setItem('userEmail', email);
+  document.getElementById('userName').textContent = name;
+  document.getElementById('avatarInitial').textContent = name.charAt(0).toUpperCase();
+  msgEl.innerHTML = '<div class="alert alert-success">✅ Profile updated successfully.</div>';
+  setTimeout(() => { msgEl.innerHTML = ''; }, 3000);
+}
+
+// ── DARK MODE ──────────────────────────────────────
+function toggleDarkMode() {
+  const isDark = document.body.classList.toggle('dark');
+  localStorage.setItem('darkMode', isDark);
+  document.getElementById('themeBtn').textContent = isDark ? '☀️ Switch to Light Mode' : '🌙 Switch to Dark Mode';
+}
+
+// ── ADD SITE ───────────────────────────────────────
+function addSite() {
+  const url = document.getElementById('newSiteUrl').value.trim();
+  const msgEl = document.getElementById('siteMessage');
+
+  if (!url) {
+    msgEl.innerHTML = '<div class="alert alert-error">⚠️ Please enter a website URL.</div>';
+    return;
+  }
+  const table = document.getElementById('sitesTable');
+  const row = table.insertRow(-1);
+  row.innerHTML = `
+    <td>${url}</td>
+    <td>Today</td>
+    <td><span class="badge badge-yellow">Pending</span></td>`;
+  document.getElementById('newSiteUrl').value = '';
+  msgEl.innerHTML = `<div class="alert alert-success">✅ <strong>${url}</strong> submitted for review.</div>`;
+  setTimeout(() => { msgEl.innerHTML = ''; }, 3000);
+}
+
+// ── CREATE AD UNIT ──────────────────────────────────
+function createAdUnit() {
+  const name = document.getElementById('adUnitName').value.trim();
+  const type = document.getElementById('adUnitType').value;
+  const msgEl = document.getElementById('adUnitMessage');
+
+  if (!name) {
+    msgEl.innerHTML = '<div class="alert alert-error">⚠️ Please enter a name for the ad unit.</div>';
+    return;
+  }
+  const list = document.getElementById('adUnitsList');
+  const div = document.createElement('div');
+  div.className = 'adunit-item';
+  div.innerHTML = `
+    <div>
+      <div class="adunit-name">${name}</div>
+      <div class="adunit-type">${type}</div>
+    </div>
+    <span class="badge badge-blue">New</span>`;
+  list.appendChild(div);
+  document.getElementById('adUnitName').value = '';
+  msgEl.innerHTML = `<div class="alert alert-success">✅ Ad unit "<strong>${name}</strong>" created successfully.</div>`;
+  setTimeout(() => { msgEl.innerHTML = ''; }, 3000);
+}
+
+// ── INIT ───────────────────────────────────────────
+window.onload = function () {
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark');
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = '☀️ Switch to Light Mode';
+  }
+  const savedEmail = localStorage.getItem('userEmail');
+  const savedName = localStorage.getItem('userName');
+  if (savedEmail) {
+    launchPlatform(savedName || savedEmail.split('@')[0], savedEmail);
+  }
+  const bankStatus = localStorage.getItem('bankStatus');
+  if (bankStatus === 'pending') {
+    const el = document.getElementById('bankStatusAlert');
+    if (el) {
+      el.className = 'alert alert-warning';
+      el.innerHTML = '⏳ Verification submitted and is under review.';
+    }
+  }
+};
+</script>
+</body>
+</html>
